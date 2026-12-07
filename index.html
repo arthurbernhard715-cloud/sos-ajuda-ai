@@ -30,9 +30,12 @@ nav {
   height: 70px; padding: 0 5%;
   display: flex; align-items: center; justify-content: space-between;
   transition: background .35s, box-shadow .35s;
+  /* P1 #5: Adicionar background de forma que seja visível sempre */
+  background: rgba(15, 36, 96, 0.85);
+  backdrop-filter: blur(10px);
 }
 nav.scrolled {
-  background: rgba(10,16,50,0.97);
+  background: rgba(10, 16, 50, 0.97);
   backdrop-filter: blur(16px);
   box-shadow: 0 2px 24px rgba(0,0,0,0.3);
 }
@@ -806,6 +809,57 @@ textarea.form-control { resize: vertical; min-height: 88px; }
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0.6; }
 }
+
+/* P1 #4: Loader e Empty State */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  min-height: 400px;
+  gap: 16px;
+}
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--cinza-b);
+  border-top-color: var(--azul);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.loader-container p {
+  color: var(--cinza-t);
+  font-weight: 500;
+  font-size: 1rem;
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  min-height: 400px;
+  gap: 12px;
+}
+.empty-state p {
+  margin: 0;
+  color: var(--cinza-t);
+  font-size: 1.1rem;
+}
+.empty-state p:first-child {
+  color: var(--azul);
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+.empty-hint {
+  font-size: 0.95rem !important;
+  color: #94a3b8 !important;
+}
 </style>
 
 <script>
@@ -960,7 +1014,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
     <p>Simples, rápido e seguro para quem precisa e para quem quer ajudar.</p>
   </div>
   <div class="steps">
-    <div class="step"><div class="step-num">1</div><div class="step-icon">📝</div><h3>Cadastre sua necessidade</h3><p>Informe endereço, fotos e tipo de ajuda. Leva menos de 3 minutos.</p></div>
+    <div class="step"><div class="step-num">1</div><div class="step-icon">📝</div><h3>Cadastre sua necessidade</h3><p>Informe endereço, fotos e tipo de ajuda. Leva até 2 minutos.</p></div>
     <div class="step"><div class="step-num">2</div><div class="step-icon">🗺️</div><h3>Apareça no mapa</h3><p>Sua solicitação fica visível em tempo real para voluntários da sua região.</p></div>
     <div class="step"><div class="step-num">3</div><div class="step-icon">🙋</div><h3>Voluntários confirmam</h3><p>Quem quer ajudar confirma presença e você recebe notificação.</p></div>
     <div class="step"><div class="step-num">4</div><div class="step-icon">✅</div><h3>Ajuda acontece</h3><p>Voluntários chegam organizados. Após a ajuda, ambos se avaliam.</p></div>
@@ -1019,6 +1073,11 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
     <button class="d-val ativo" onclick="selecionarDoacao(this,'R$ 50')">R$ 50</button>
     <button class="d-val" onclick="selecionarDoacao(this,'R$ 100')">R$ 100</button>
     <button class="d-val" onclick="selecionarDoacao(this,'outro valor')">Outro valor</button>
+  </div>
+  <!-- P1 #6: Campo para outro valor -->
+  <div id="campoOutroValor" style="display:none; margin:16px 0;">
+    <input type="number" id="inputOutroValor" placeholder="Digite um valor (ex: 75)" min="1" max="99999" step="0.01" style="width:100%; padding:12px; border-radius:10px; border:1.5px solid var(--cinza-b); font-size:1rem;" oninput="atualizarBotaoOutroValor()">
+    <small style="color:var(--cinza-t); display:block; margin-top:6px;">Mínimo: R$ 1,00</small>
   </div>
   <button class="btn-doar" id="btnDoar" onclick="abrirModalPix()">Contribuir com R$ 50</button>
 
@@ -1240,7 +1299,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
 <div class="modal-overlay" id="modal-pix">
   <div class="modal" style="max-width:380px;text-align:center;">
     <button class="modal-close" onclick="fecharModal('modal-pix')">✕</button>
-    <h2>💛 Apoiar o projeto</h2>
+    <h2 id="doacaoModalTitulo">💛 Apoiar o projeto</h2>
     <p class="modal-sub" id="pixValorTexto">Sua contribuição mantém o SOS Ajuda Aí no ar.</p>
 
     <div class="doacao-tabs" style="display:flex;gap:8px;margin:16px 0;">
@@ -2317,7 +2376,17 @@ async function salvarPontoApoio() {
     toast('⚠️ Erro ao cadastrar o ponto. Tente novamente.');
   }
 }
-function filtrar(btn){document.querySelectorAll('.filtro').forEach(b=>b.classList.remove('ativo'));btn.classList.add('ativo');}
+function filtrar(btn){
+  document.querySelectorAll('.filtro').forEach(b=>b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+
+  // P2 #7: Se clicou em "Todos", restaura zoom e mostra continente
+  if (btn.textContent.trim() === 'Todos') {
+    if (mapaObj) {
+      mapaObj.setView([-15.8267, -52.0564], 4); // Centro do Brasil
+    }
+  }
+}
 
 // ── BUSCA NO MAPA ──
 async function buscarNoMapa(valor) {
@@ -2356,15 +2425,24 @@ async function buscarNoMapa(valor) {
       const { lat, lon } = data[0];
       document.getElementById('mapa').scrollIntoView({behavior:'smooth'});
       setTimeout(() => {
+        // P2 #8: Restaurar zoom padrão se sucesso
         mapaObj.setView([parseFloat(lat), parseFloat(lon)], 13, {animate:true});
       }, 400);
       toast('📍 Localização encontrada no mapa!', 'ok');
     } else {
       toast('⚠️ Nenhum resultado encontrado.');
+      // P2 #8: Restaurar zoom padrão após falha de busca
+      if (mapaObj) {
+        setTimeout(() => mapaObj.setView(SINIMBU, 13), 300);
+      }
     }
   } catch(e) {
     console.error('Erro busca mapa:', e);
     toast('⚠️ Erro ao buscar localização.');
+    // P2 #8: Restaurar zoom padrão após erro de API
+    if (mapaObj) {
+      setTimeout(() => mapaObj.setView(SINIMBU, 13), 300);
+    }
   }
 }
 
@@ -2424,6 +2502,9 @@ function alternarAbaDoacao(aba) {
   document.getElementById('painelDoacaoPix').style.display = ehPix ? 'block' : 'none';
   document.getElementById('painelDoacaoBitcoin').style.display = ehPix ? 'none' : 'block';
 
+  // P1 #6: Mudar título conforme aba
+  document.getElementById('doacaoModalTitulo').textContent = ehPix ? '💛 Apoiar o projeto' : '₿ Apoiar com Bitcoin';
+
   if (!ehPix && !_enderecoBitcoinAtual) carregarProximoEnderecoBitcoin();
 }
 
@@ -2436,6 +2517,8 @@ async function carregarProximoEnderecoBitcoin() {
   const txtEl = document.getElementById('btcEnderecoTexto');
   const qrEl = document.getElementById('btcQrImg');
   txtEl.textContent = '⏳ Carregando endereço...';
+  // P1 #6: Mostrar loader no QR enquanto carrega
+  qrEl.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220"%3E%3Crect fill="%23f0f0f0" width="220" height="220"/%3E%3Ctext x="110" y="110" text-anchor="middle" dy=".3em" font-size="14" fill="%23999"%3ECarregando...%3C/text%3E%3C/svg%3E';
 
   try {
     // Busca o estado atual do rodízio e a lista de endereços ativos, em paralelo
@@ -2499,8 +2582,33 @@ let _valorDoacaoAtual = 50;
 function selecionarDoacao(btn,val){
   document.querySelectorAll('.d-val').forEach(b=>b.classList.remove('ativo'));
   btn.classList.add('ativo');
-  document.getElementById('btnDoar').textContent=val==='outro valor'?'Contribuir com valor livre':'Contribuir com '+val;
-  _valorDoacaoAtual = val === 'outro valor' ? null : parseInt(val.replace(/\D/g,''),10);
+
+  // P1 #6: Mostrar/ocultar campo para outro valor
+  const campoOutro = document.getElementById('campoOutroValor');
+  if (val === 'outro valor') {
+    campoOutro.style.display = 'block';
+    document.getElementById('inputOutroValor').focus();
+    document.getElementById('inputOutroValor').value = '';
+    _valorDoacaoAtual = null;
+    document.getElementById('btnDoar').textContent = 'Contribuir com valor livre';
+  } else {
+    campoOutro.style.display = 'none';
+    _valorDoacaoAtual = parseInt(val.replace(/\D/g,''),10);
+    document.getElementById('btnDoar').textContent = 'Contribuir com ' + val;
+  }
+}
+
+// P1 #6: Atualizar botão ao digitar outro valor
+function atualizarBotaoOutroValor() {
+  const valor = document.getElementById('inputOutroValor').value;
+  const btn = document.getElementById('btnDoar');
+  if (valor && parseFloat(valor) > 0) {
+    btn.textContent = `Contribuir com R$ ${parseFloat(valor).toFixed(2)}`;
+    _valorDoacaoAtual = parseFloat(valor);
+  } else {
+    btn.textContent = 'Contribuir com valor livre';
+    _valorDoacaoAtual = null;
+  }
 }
 
 // reativarSolicitacao definida no bloco Supabase abaixo
@@ -2572,9 +2680,25 @@ function escapeJsString(str) {
 function initMapa() {
   if(mapaObj) return;
   mapaObj = L.map('mapa-leaflet').setView(SINIMBU, 13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap'
-  }).addTo(mapaObj);
+
+  // P2 #8: Usar CartoDB como principal + fallback para OpenStreetMap
+  const tileLayer = L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    {
+      attribution: '© CartoDB',
+      maxZoom: 19,
+      subdomains: 'abcd',
+      errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+    }
+  ).addTo(mapaObj);
+
+  // Fallback para OpenStreetMap se CartoDB falhar
+  tileLayer.on('error', function() {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(mapaObj);
+  });
+
   // Pins carregados pelo Supabase via carregarSolicitacoes()
 }
 
@@ -2702,12 +2826,25 @@ let _pontosApoio = [];
 
 async function carregarSolicitacoes() {
   try {
+    // P1 #4: Mostrar loader enquanto carrega
+    const grid = document.getElementById('cardsGrid');
+    if (grid && grid.children.length === 0) {
+      grid.innerHTML = '<div class="loader-container"><div class="spinner"></div><p>Carregando solicitações...</p></div>';
+    }
+
     const agora = new Date().toISOString();
     const [data, apoio] = await Promise.all([
       sbFetch(`solicitacoes?ativo=eq.true&expira_em=gt.${agora}&order=criado_em.desc&select=*`),
       carregarPontosApoio()
     ]);
-    renderizarCards(data);
+
+    // P1 #4: Mostrar mensagem se vazio
+    if (data.length === 0 && grid) {
+      grid.innerHTML = '<div class="empty-state"><p>🎯 Nenhuma solicitação no momento</p><p class="empty-hint">Volte em breve ou cadastre uma solicitação de ajuda.</p></div>';
+    } else {
+      renderizarCards(data);
+    }
+
     atualizarContadorUrgentes(data);
     console.log(`✅ ${data.length} solicitações carregadas`);
     // Sempre tenta renderizar no mapa
@@ -3726,7 +3863,12 @@ async function entrarComEmailSenha() {
       if (data.error_description?.includes('Email not confirmed') || data.msg?.includes('not confirmed')) {
         throw new Error('Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.');
       }
-      throw new Error(data.error_description || data.msg || 'E-mail ou senha incorretos');
+      // P2 #10: Traduzir erro de login em inglês
+      let errorMsg = data.error_description || data.msg || 'E-mail ou senha incorretos';
+      if (errorMsg.includes('Invalid login credentials')) {
+        errorMsg = 'E-mail ou senha incorretos';
+      }
+      throw new Error(errorMsg);
     }
 
     usuarioAtual = { access_token: data.access_token, refresh_token: data.refresh_token, user: data.user };
