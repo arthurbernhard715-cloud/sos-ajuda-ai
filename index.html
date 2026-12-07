@@ -54,64 +54,54 @@ nav.scrolled {
 /* ── HERO ── */
 .hero {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1fr;
   min-height: 100vh;
   padding-top: 0;
+  /* Background limpo sem imagem */
+  background: linear-gradient(135deg, rgba(26,60,143,0.03) 0%, rgba(217,43,43,0.02) 100%);
 }
 .hero-img {
-  position: relative; overflow: hidden;
-}
-.hero-img img {
-  width: 100%; height: 100%;
-  object-fit: cover; object-position: center top;
-  display: block;
-}
-.hero-img::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to right, transparent 65%, rgba(255,255,255,0.97) 100%);
-  pointer-events: none;
+  display: none;
 }
 .hero-panel {
-  background: rgba(255,255,255,0.92);
-  backdrop-filter: blur(10px);
+  background: transparent;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
-  padding: 90px 52px; text-align: center;
+  padding: 80px 52px; text-align: center;
   position: relative;
 }
 .hero-panel::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-  background: linear-gradient(90deg, var(--azul), var(--verm));
+  display: none;
 }
-.panel-logo { 
-  height: 180px; width: auto; margin-bottom: 18px;
+.panel-logo {
+  height: 140px; width: auto; margin-bottom: 24px;
   object-fit: contain;
 }
-.panel-slogan { font-size: 1rem; color: var(--cinza-t); line-height: 1.75; max-width: 290px; margin-bottom: 28px; font-style: italic; }
-.panel-slogan strong { color: var(--verm); font-style: normal; }
+.panel-slogan { font-size: 1.15rem; color: var(--cinza-t); line-height: 1.75; max-width: 420px; margin-bottom: 48px; font-style: italic; font-weight: 500; }
+.panel-slogan strong { color: var(--verm); font-style: normal; font-weight: 700; }
 .btn-verm {
-  width: 100%; max-width: 290px; display: block;
+  width: 100%; max-width: 380px; display: block;
   background: var(--verm); color: #fff;
-  padding: 14px; border-radius: 12px; border: none; cursor: pointer;
-  font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .93rem;
-  box-shadow: 0 4px 18px rgba(217,43,43,0.32); transition: all .2s; margin-bottom: 11px;
+  padding: 18px 24px; border-radius: 14px; border: none; cursor: pointer;
+  font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.05rem;
+  box-shadow: 0 6px 24px rgba(217,43,43,0.28); transition: all .2s; margin-bottom: 14px;
 }
-.btn-verm:hover { background: var(--verm-c); transform: translateY(-1px); }
+.btn-verm:hover { background: var(--verm-c); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(217,43,43,0.35); }
 .btn-azul {
-  width: 100%; max-width: 290px; display: block;
+  width: 100%; max-width: 380px; display: block;
   background: transparent; color: var(--azul);
-  padding: 13px; border-radius: 12px; border: 2px solid var(--azul); cursor: pointer;
-  font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: .93rem; transition: all .2s;
+  padding: 17px 24px; border-radius: 14px; border: 2.5px solid var(--azul); cursor: pointer;
+  font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.05rem; transition: all .2s;
+  margin-bottom: 14px;
 }
-.btn-azul:hover { background: var(--azul); color: #fff; }
+.btn-azul:hover { background: var(--azul); color: #fff; transform: translateY(-2px); }
 .btn-apoiar {
-  width: 100%; max-width: 290px; display: block;
+  width: 100%; max-width: 380px; display: block;
   background: transparent; color: var(--cinza-t);
-  padding: 11px; border-radius: 12px; border: 1.5px dashed var(--cinza-b); cursor: pointer;
-  font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: .85rem; transition: all .2s;
-  margin-top: 11px;
+  padding: 15px 24px; border-radius: 14px; border: 2px dashed var(--cinza-b); cursor: pointer;
+  font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.95rem; transition: all .2s;
 }
-.btn-apoiar:hover { border-color: #C9A227; color: #C9A227; background: rgba(201,162,39,0.06); }
+.btn-apoiar:hover { border-color: #C9A227; color: #C9A227; background: rgba(201,162,39,0.06); transform: translateY(-2px); }
 .panel-divider { width: 100%; max-width: 290px; height: 1px; background: var(--cinza-b); margin: 24px 0; }
 .stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; width: 100%; max-width: 290px; }
 .stat { background: var(--cinza-f); border-radius: 12px; padding: 14px 10px; text-align: center; border: 1.5px solid var(--cinza-b); transition: border-color .2s; }
@@ -947,9 +937,6 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-img">
-    <img src="hero.jpg" alt="Voluntários ajudando em enchente — SOS Ajuda Aí">
-  </div>
   <div class="hero-panel">
     <img class="panel-logo" src="logo.png" alt="SOS Ajuda Aí">
     <p class="panel-slogan">"Conectando quem precisa,<br>com quem quer <strong>ajudar!</strong>"</p>
