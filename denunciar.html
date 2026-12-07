@@ -128,8 +128,14 @@ function enviarDenuncia() {
   const nome = document.getElementById('nome-denunciante').value.trim();
   const email = document.getElementById('email-denunciante').value.trim();
 
+  // P2 #9: Validar descrição e avisar o motivo
   if (!desc) {
-    alert('Por favor, descreva a fraude antes de enviar.');
+    alert('⚠️ Por favor, descreva a fraude antes de enviar.');
+    return;
+  }
+
+  if (!tipo) {
+    alert('⚠️ Por favor, selecione um tipo de fraude.');
     return;
   }
 
