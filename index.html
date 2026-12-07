@@ -2681,23 +2681,11 @@ function initMapa() {
   if(mapaObj) return;
   mapaObj = L.map('mapa-leaflet').setView(SINIMBU, 13);
 
-  // P2 #8: Usar CartoDB como principal + fallback para OpenStreetMap
-  const tileLayer = L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    {
-      attribution: '© CartoDB',
-      maxZoom: 19,
-      subdomains: 'abcd',
-      errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-    }
-  ).addTo(mapaObj);
-
-  // Fallback para OpenStreetMap se CartoDB falhar
-  tileLayer.on('error', function() {
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
-    }).addTo(mapaObj);
-  });
+  // P2 #8: Usar OpenStreetMap (mais estável que CartoDB)
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap',
+    maxZoom: 19
+  }).addTo(mapaObj);
 
   // Pins carregados pelo Supabase via carregarSolicitacoes()
 }
