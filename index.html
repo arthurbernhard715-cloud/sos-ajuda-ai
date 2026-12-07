@@ -1023,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
   <div class="cards" id="cardsGrid">
   <!-- Cards carregados dinamicamente pelo Supabase -->
 
-    <div class="card card-add" onclick="abrirModal('modal-atingido')">
+    <div class="card card-add" onclick="if(!usuarioAtual){abrirModal('modal-auth')}else{verificarTermos('atingido',()=>{ limparLocalizacao(); abrirModal('modal-atingido'); })}">
       <div style="font-size:2.2rem;margin-bottom:12px">➕</div>
       <div style="font-family:'Montserrat',sans-serif;font-weight:700;color:var(--azul);margin-bottom:5px">Cadastrar minha necessidade</div>
       <div style="font-size:.83rem;color:var(--cinza-t);text-align:center">Fui atingido e preciso de voluntários</div>
