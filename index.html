@@ -904,10 +904,8 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
     <button class="btn-apoiar" onclick="document.getElementById('apoie').scrollIntoView({behavior:'smooth'})">💛 Apoiar financeiramente</button>
     <div class="panel-divider"></div>
     <div class="stats">
-      <div class="stat"><div class="stat-n">2.4<em>mil</em></div><div class="stat-l">Pessoas ajudadas</div></div>
-      <div class="stat"><div class="stat-n">847</div><div class="stat-l">Voluntários ativos</div></div>
-      <div class="stat"><div class="stat-n">38</div><div class="stat-l">Municípios</div></div>
-      <div class="stat"><div class="stat-n">98<em>%</em></div><div class="stat-l">Atendidos</div></div>
+      <div class="stat"><div class="stat-n" style="color: var(--cinza-t); font-size: 0.9rem;">Estamos começando</div><div class="stat-l" style="color: var(--verm); font-weight: 700;">Gratuito</div></div>
+      <div class="stat"><div style="font-size: 0.95rem; color: var(--azul); line-height: 1.6;">Uma plataforma de solidariedade para conectar quem precisa com quem quer ajudar quando surgem crises.</div></div>
     </div>
   </div>
 </div>
@@ -2070,7 +2068,11 @@ const dadosExpirado = {nome:'João Silva (EXPIRADO)',local:'Sinimbu, RS',desc:'E
 
 const dados = []; // Dados carregados do Supabase
 
-function abrirModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function abrirModal(id){
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow='hidden';
+  if(id==='modal-atingido' && usuarioAtual) restaurarRascunhoSolicitacao();
+}
 function fecharModal(id){
   document.getElementById(id).classList.remove('open');
   document.body.style.overflow='';
@@ -2353,19 +2355,20 @@ async function buscarNoMapa(valor) {
   }
   
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/search/?q=${encodeURIComponent(termo)}&limit=1&lang=pt`);
+    const res = await fetch(`https://nominatim.openstreetmap.org/search/?q=${encodeURIComponent(termo)}&limit=1&lang=pt&format=json`);
     const data = await res.json();
-    if (data.features && data.features.length) {
-      const { lat, lon } = data.features[0].geometry.coordinates;
+    if (data && data.length > 0) {
+      const { lat, lon } = data[0];
       document.getElementById('mapa').scrollIntoView({behavior:'smooth'});
       setTimeout(() => {
-        mapaObj.setView([lat, lon], 13, {animate:true});
+        mapaObj.setView([parseFloat(lat), parseFloat(lon)], 13, {animate:true});
       }, 400);
       toast('📍 Localização encontrada no mapa!', 'ok');
     } else {
       toast('⚠️ Nenhum resultado encontrado.');
     }
   } catch(e) {
+    console.error('Erro busca mapa:', e);
     toast('⚠️ Erro ao buscar localização.');
   }
 }
@@ -3328,10 +3331,74 @@ function registrarCadastroRateLimit() {
   localStorage.setItem('sos_cadastros_ts', JSON.stringify(lista));
 }
 
+function salvarRascunhoSolicitacao() {
+  const rascunho = {
+    nome: document.getElementById('nomeInput')?.value || '',
+    pais: document.getElementById('paisInput')?.value || '',
+    estado: document.getElementById('estadoInputText')?.value || '',
+    cidade: document.getElementById('cidadeInput')?.value || '',
+    endereco: document.getElementById('enderecoInput')?.value || '',
+    numero: document.getElementById('numeroInput')?.value || '',
+    complemento: document.getElementById('complementoInput')?.value || '',
+    bairro: document.getElementById('bairroInput')?.value || '',
+    descricao: document.getElementById('descricaoInput')?.value || '',
+    limite: document.getElementById('limiteInput')?.value || '15',
+    whatsapp: document.getElementById('whatsappContatoInput')?.value || '',
+    tipos: [...document.querySelectorAll('#modal-atingido .chk.ativo')].map(el => el.dataset.tipo || el.textContent),
+    urgencia: document.querySelector('#modal-atingido .urg.ativo')?.dataset.urgencia || 'amarelo',
+    fotoUrl: _fotoUrl || null
+  };
+  try {
+    localStorage.setItem('rascunhoSolicitacao', JSON.stringify(rascunho));
+  } catch(e) {
+    console.warn('Não foi possível salvar rascunho:', e);
+  }
+}
+
+function restaurarRascunhoSolicitacao() {
+  try {
+    const rascunho = JSON.parse(localStorage.getItem('rascunhoSolicitacao') || '{}');
+    if (!rascunho.nome) return;
+
+    if (rascunho.nome) document.getElementById('nomeInput').value = rascunho.nome;
+    if (rascunho.pais) document.getElementById('paisInput').value = rascunho.pais;
+    if (rascunho.estado) document.getElementById('estadoInputText').value = rascunho.estado;
+    if (rascunho.cidade) document.getElementById('cidadeInput').value = rascunho.cidade;
+    if (rascunho.endereco) document.getElementById('enderecoInput').value = rascunho.endereco;
+    if (rascunho.numero) document.getElementById('numeroInput').value = rascunho.numero;
+    if (rascunho.complemento) document.getElementById('complementoInput').value = rascunho.complemento;
+    if (rascunho.bairro) document.getElementById('bairroInput').value = rascunho.bairro;
+    if (rascunho.descricao) document.getElementById('descricaoInput').value = rascunho.descricao;
+    if (rascunho.limite) document.getElementById('limiteInput').value = rascunho.limite;
+    if (rascunho.whatsapp) document.getElementById('whatsappContatoInput').value = rascunho.whatsapp;
+
+    if (rascunho.tipos && rascunho.tipos.length) {
+      document.querySelectorAll('#modal-atingido .chk').forEach(el => {
+        el.classList.toggle('ativo', rascunho.tipos.includes(el.dataset.tipo || el.textContent));
+      });
+    }
+
+    if (rascunho.urgencia) {
+      document.querySelectorAll('#modal-atingido .urg').forEach(el => {
+        el.classList.remove('ativo');
+      });
+      const urgEl = document.querySelector(`#modal-atingido .urg.${rascunho.urgencia}`);
+      if (urgEl) urgEl.classList.add('ativo');
+    }
+
+    toast('💾 Seu rascunho foi restaurado!', 'ok');
+  } catch(e) {
+    console.warn('Erro ao restaurar rascunho:', e);
+  }
+}
+
 async function submeterCadastroReal() {
+  salvarRascunhoSolicitacao();
+
   if (!usuarioAtual) {
     fecharModal('modal-atingido');
     abrirModal('modal-auth');
+    restaurarRascunhoSolicitacao();
     toast('⚠️ Entre com sua conta Google para cadastrar.');
     return;
   }
