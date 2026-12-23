@@ -1175,7 +1175,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
     </div>
     <div class="footer-col"><h4>Plataforma</h4><a href="#como-funciona">Como funciona</a><a href="#quem-somos">Quem somos</a><a href="#mapa">Ver solicitações</a><a href="#ranking">Ranking de voluntários</a><a href="faq.html">Perguntas frequentes</a><a href="prefeitura.html">Painel para prefeituras</a></div>
     <div class="footer-col"><h4>Segurança</h4><a href="#" onclick="abrirModal('modal-verificacao');return false;">Verificação de identidade</a><a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos de uso</a><a href="denunciar.html">Denunciar fraude</a></div>
-    <div class="footer-col"><h4>Contato</h4><a href="https://wa.me/5551995913331" target="_blank">(51) 99591-3331</a><a href="mailto:contatososajudaai@gmail.com">contatososajudaai@gmail.com</a><a href="https://www.instagram.com/sosajudaai/" target="_blank">Instagram @sosajudaai</a><a href="parceria.html" target="_blank">Seja parceiro</a></div>
+    <div class="footer-col"><h4>Contato</h4><a href="https://api.whatsapp.com/send?phone=5551995913331" target="_blank">(51) 99591-3331</a><a href="mailto:contatososajudaai@gmail.com">contatososajudaai@gmail.com</a><a href="https://www.instagram.com/sosajudaai/" target="_blank">Instagram @sosajudaai</a><a href="parceria.html" target="_blank">Seja parceiro</a></div>
   </div>
   <div class="footer-bottom">
     <p>© 2025 SOS Ajuda Aí · Fundado por Arthur Bernhard · Sinimbu, RS · Feito com ❤️</p>
@@ -3313,7 +3313,7 @@ async function confirmarPresenca(solId, btn) {
     if (btnWaConf && window._solWhatsappAtual) {
       const nomeVolConf = _volDados?.nome || usuarioAtual?.user?.user_metadata?.full_name || 'voluntário';
       const msgWaConf = `Olá, eu sou ${nomeVolConf}. Vim através da sua solicitação no site SOS Ajuda Aí. Estou confirmado para te ajudar! Tem algo mais que posso fazer?`;
-      btnWaConf.href = `https://wa.me/${window._solWhatsappAtual}?text=${encodeURIComponent(msgWaConf)}`;
+      btnWaConf.href = `https://api.whatsapp.com/send?phone=${window._solWhatsappAtual}?text=${encodeURIComponent(msgWaConf)}`;
       btnWaConf.style.display = 'block';
     }
     fecharModal('modal-detalhe');
@@ -5097,7 +5097,7 @@ async function verificarJaConfirmou(solId) {
       if (btnWhatsapp && window._solWhatsappAtual) {
         const nomeVol = _volDados?.nome || usuarioAtual?.user?.user_metadata?.full_name || 'voluntário';
         const msgWa = `Olá, eu sou ${nomeVol}. Vim através da sua solicitação no site SOS Ajuda Aí. Estou confirmado para te ajudar! Tem algo mais que posso fazer?`;
-        btnWhatsapp.href = `https://wa.me/${window._solWhatsappAtual}?text=${encodeURIComponent(msgWa)}`;
+        btnWhatsapp.href = `https://api.whatsapp.com/send?phone=${window._solWhatsappAtual}?text=${encodeURIComponent(msgWa)}`;
         btnWhatsapp.style.display = 'block';
       } else if (btnWhatsapp) {
         btnWhatsapp.style.display = 'none';
@@ -5983,7 +5983,7 @@ function renderListaConfirmadas(confs) {
           onmouseover="this.style.background='#DCFCE7'" onmouseout="this.style.background='#F0FDF4'">
           🗺️ Waze
         </a>
-        ${s.whatsapp_contato ? `<a href="https://wa.me/${escapeHtml(s.whatsapp_contato)}?text=${encodeURIComponent('Olá, eu sou ' + (_volDados?.nome || 'voluntário') + '. Vim através da sua solicitação no site SOS Ajuda Aí. Estou confirmado para te ajudar! Tem algo mais que posso fazer?')}" target="_blank"
+        ${s.whatsapp_contato ? `<a href="https://api.whatsapp.com/send?phone=${escapeHtml(s.whatsapp_contato)}?text=${encodeURIComponent('Olá, eu sou ' + (_volDados?.nome || 'voluntário') + '. Vim através da sua solicitação no site SOS Ajuda Aí. Estou confirmado para te ajudar! Tem algo mais que posso fazer?')}" target="_blank"
           style="flex:1;min-width:120px;padding:8px 12px;border-radius:8px;border:1.5px solid #25D366;background:#F0FFF4;color:#128C7E;text-align:center;font-size:0.75rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;"
           onmouseover="this.style.background='#DCFCE7'" onmouseout="this.style.background='#F0FFF4'">
           📱 WhatsApp
@@ -6291,7 +6291,7 @@ function _getMsgCompartilhar() {
 
 function compartilharWhatsApp() {
   const msg = _getMsgCompartilhar();
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://api.whatsapp.com/send?phone=?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 function compartilharFacebook() {
