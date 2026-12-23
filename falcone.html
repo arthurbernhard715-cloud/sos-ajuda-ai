@@ -3397,7 +3397,7 @@ async function criarSimulacao() {
           ativo: true,
           lat: ruaEscolhida.lat,
           lng: ruaEscolhida.lng,
-          expira_em: new Date(Date.now() + 24*60*60*1000).toISOString(),
+          expira_em: new Date(Date.now() + 48*60*60*1000).toISOString(),
           is_simulacao: true,
         })
       });
@@ -4096,11 +4096,11 @@ async function reativarSol(id) {
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
-      body: JSON.stringify({ ativo: true, expira_em: new Date(Date.now() + 24*60*60*1000).toISOString() })
+      body: JSON.stringify({ ativo: true, expira_em: new Date(Date.now() + 48*60*60*1000).toISOString() })
     });
     if (!patchRes.ok) throw new Error(await patchRes.text());
     const sol = dadosSol.find(s => s.id === id);
-    registrarLog('reativar', 'solicitacoes', id, `Reativou solicitação de "${sol?.nome || id}" por 24h`);
+    registrarLog('reativar', 'solicitacoes', id, `Reativou solicitação de "${sol?.nome || id}" por 48h`);
     toast('✅ Solicitação reativada por 24h!', 'ok');
     await carregarDados();
   } catch(e) { toast('Erro: ' + e.message, 'err'); }
