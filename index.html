@@ -1842,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
       </ul>
 
       <h4>4. Visibilidade dos dados</h4>
-      <p>Seu <strong>nome, endereço e foto</strong> serão visíveis publicamente no mapa da plataforma enquanto sua solicitação estiver ativa (até 24 horas ou até ser concluída).</p>
+      <p>Seu <strong>nome, endereço e foto</strong> serão visíveis publicamente no mapa da plataforma enquanto sua solicitação estiver ativa (até 48 horas ou até ser concluída).</p>
 
       <h4>5. Seus direitos (LGPD)</h4>
       <p>Conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018), você tem direito a:</p>
@@ -1857,7 +1857,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
       <p>Seus dados são armazenados de forma segura no Supabase e as fotos no Cloudinary, ambos com criptografia em trânsito e em repouso.</p>
 
       <h4>7. Retenção de dados</h4>
-      <p>Solicitações expiradas são desativadas automaticamente após 24 horas. Dados podem ser mantidos por até 1 ano para fins de relatório estatístico.</p>
+      <p>Solicitações expiradas são desativadas automaticamente após 48 horas. Dados podem ser mantidos por até 1 ano para fins de relatório estatístico.</p>
     </div>
 
     <div class="termos-check" onclick="toggleTermos('check-atingido','btn-aceitar-atingido')">
@@ -2071,7 +2071,7 @@ document.addEventListener('DOMContentLoaded', carregarMensagensDoSite);
     <div id="bloco-reativar" style="display:none;margin-bottom:6px;">
       <div class="expiry-info">
         <span class="ei-icon">⏰</span>
-        <span>Esta solicitação <strong>expirou após 24 horas.</strong> Se você ainda precisa de ajuda, clique em reativar. Ela voltará a aparecer no mapa por mais 24 horas.</span>
+        <span>Esta solicitação <strong>expirou após 48 horas.</strong> Se você ainda precisa de ajuda, clique em reativar. Ela voltará a aparecer no mapa por mais 48 horas.</span>
       </div>
       <button class="btn-reativar" onclick="reativarSolicitacao()">🔁 Reativar minha solicitação</button>
     </div>
@@ -3601,7 +3601,7 @@ async function submeterCadastroReal() {
         email_dono: usuarioAtual?.user?.email || null,
         whatsapp_contato: whatsappContato || null,
         ativo: true, lat, lng,
-        expira_em: new Date(Date.now() + 24*60*60*1000).toISOString()
+        expira_em: new Date(Date.now() + 48*60*60*1000).toISOString()
       })
     });
     fecharModal('modal-atingido');
@@ -3715,7 +3715,7 @@ async function reativarSolicitacao() {
       })
     });
     fecharModal('modal-detalhe');
-    toast('✅ Solicitação reativada! Você voltou ao mapa por mais 24 horas.', 'ok');
+    toast('✅ Solicitação reativada! Você voltou ao mapa por mais 48 horas.', 'ok');
     carregarSolicitacoes();
   } catch(e) {
     toast('⚠️ Erro ao reativar. Tente novamente.');
@@ -5726,10 +5726,10 @@ async function reativarDoPainel(solId) {
         concluida: false,
         concluida_em: null,
         voluntarios_confirmados: 0,
-        expira_em: new Date(Date.now() + 24*60*60*1000).toISOString()
+        expira_em: new Date(Date.now() + 48*60*60*1000).toISOString()
       })
     });
-    toast('✅ Solicitação reativada por mais 24h!', 'ok');
+    toast('✅ Solicitação reativada por mais 48h!', 'ok');
     carregarMinhasSolicitacoes();
     carregarSolicitacoes();
   } catch(e) {
