@@ -4129,6 +4129,7 @@ function abrirModalDetalheSol(id) {
     <div class="detalhe-secao-titulo">Dados do solicitante</div>
     ${linhaDetalhe('Nome', escapeHtml(s.nome))}
     ${linhaDetalhe('E-mail', s.email_dono ? `<a href="mailto:${escapeHtml(s.email_dono)}">${escapeHtml(s.email_dono)}</a>` : null)}
+    ${linhaDetalhe('WhatsApp', s.whatsapp_contato ? `${escapeHtml(s.whatsapp_contato)} — <a href="https://wa.me/${escapeHtml(String(s.whatsapp_contato).replace(/\D/g,''))}" target="_blank" rel="noopener">abrir no WhatsApp</a>` : null)}
     ${linhaDetalhe('Status', status)}
   </div>
 
