@@ -4165,7 +4165,7 @@ function abrirModalDetalheVol(id) {
   let html = `<div class="detalhe-secao">
     <div class="detalhe-secao-titulo">Dados pessoais</div>
     ${linhaDetalhe('Nome', escapeHtml(v.nome))}
-    ${linhaDetalhe('WhatsApp', escapeHtml(v.whatsapp))}
+    ${linhaDetalhe('WhatsApp', v.whatsapp ? `${escapeHtml(v.whatsapp)} — <a href="https://wa.me/${escapeHtml(String(v.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener">abrir no WhatsApp</a>` : null)}
     ${linhaDetalhe('CPF', escapeHtml(v.cpf))}
     ${linhaDetalhe('Google ID', `<code style="font-size:0.75rem;">${escapeHtml(v.google_id)}</code>`)}
   </div>
@@ -4197,7 +4197,7 @@ function abrirModalDetalheConf(id) {
   let html = `<div class="detalhe-secao">
     <div class="detalhe-secao-titulo">Voluntário</div>
     ${linhaDetalhe('Nome', escapeHtml(c.voluntarios?.nome))}
-    ${linhaDetalhe('WhatsApp', escapeHtml(c.voluntarios?.whatsapp))}
+    ${linhaDetalhe('WhatsApp', c.voluntarios?.whatsapp ? `${escapeHtml(c.voluntarios?.whatsapp)} — <a href="https://wa.me/${escapeHtml(String(c.voluntarios?.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener">abrir no WhatsApp</a>` : null)}
   </div>
 
   <div class="detalhe-secao">
@@ -4278,7 +4278,7 @@ function renderModalVoluntarioCompleto(v, confirmacoes, avaliacoes, solicitacoes
       <div class="detalhe-secao">
         <div class="detalhe-secao-titulo">Dados Pessoais</div>
         ${linhaDetalhe('Nome', escapeHtml(v.nome))}
-        ${linhaDetalhe('WhatsApp', escapeHtml(v.whatsapp || '—'))}
+        ${linhaDetalhe('WhatsApp', v.whatsapp ? `${escapeHtml(v.whatsapp)} — <a href="https://wa.me/${escapeHtml(String(v.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener">abrir no WhatsApp</a>` : null)}
         ${linhaDetalhe('E-mail', v.email ? `<a href="mailto:${escapeHtml(v.email)}">${escapeHtml(v.email)}</a>` : '—')}
         ${linhaDetalhe('CPF', escapeHtml(v.cpf || '—'))}
         ${linhaDetalhe('IP de Cadastro', v.ip_cadastro ? `<code style="font-size:0.85rem;background:#1e2535;padding:2px 8px;border-radius:4px;">${escapeHtml(v.ip_cadastro)}</code>` : '<span style="color:#64748b;">Não registrado</span>')}
