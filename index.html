@@ -3577,8 +3577,10 @@ async function submeterCadastroReal() {
   const urgencia = urgEl?.classList.contains('vermelho') ? 'vermelho' : urgEl?.classList.contains('verde') ? 'verde' : 'amarelo';
 
   // Coordenadas
-  let lat = window.latSelecionada || window._cidadeLat || null;
-  let lng = window.lngSelecionada || window._cidadeLng || null;
+  // Usa o ponto marcado no mapa, se houver; senão localiza o endereço digitado.
+  // O centro da cidade só entra como último recurso (senão todos os pedidos caem no mesmo pin).
+  let lat = window.latSelecionada || null;
+  let lng = window.lngSelecionada || null;
 
   if (!lat || !lng) {
     try {
@@ -3594,6 +3596,7 @@ async function submeterCadastroReal() {
       }
     } catch(e) { console.warn('Geocoding falhou:', e); }
   }
+  if (!lat || !lng) { lat = window._cidadeLat || null; lng = window._cidadeLng || null; }
 
   window.latSelecionada = null;
   window.lngSelecionada = null;
