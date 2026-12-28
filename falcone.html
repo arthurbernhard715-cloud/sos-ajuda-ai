@@ -1546,6 +1546,7 @@ function renderSolicitacoes(filtro='') {
       <td>${s.ativo && new Date(s.expira_em) > new Date() ? '<span class="badge badge-verde">Ativa</span>' : '<span class="badge badge-cinza">Expirada</span>'}</td>
       <td>
         <div class="actions-cell">
+          <button class="btn-action btn-reativar-admin" onclick="recalcularLocalizacaoSol('${s.id}')">📍 Recalcular localização</button>
           <button class="btn-action btn-reativar-admin" onclick="reativarSol('${s.id}')">🔁 Reativar</button>
           <button class="btn-action btn-del" onclick="confirmarDelete('sol','${s.id}','${escapeHtml(s.nome).replace(/'/g,"\\'")}')">🗑️</button>
         </div>
@@ -4102,6 +4103,36 @@ async function reativarSol(id) {
     const sol = dadosSol.find(s => s.id === id);
     registrarLog('reativar', 'solicitacoes', id, `Reativou solicitação de "${sol?.nome || id}" por 48h`);
     toast('✅ Solicitação reativada por 24h!', 'ok');
+    await carregarDados();
+  } catch(e) { toast('Erro: ' + e.message, 'err'); }
+}
+
+async function recalcularLocalizacaoSol(id) {
+  const sol = dadosSol.find(s => s.id === id);
+  if (!sol) { toast('Pedido não encontrado', 'err'); return; }
+  try {
+    const q = encodeURIComponent(`${sol.endereco}, ${sol.cidade}, ${sol.estado}, Brasil`);
+    const geo = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`);
+    const gd = await geo.json();
+    if (!gd.length) {
+      toast('Endereço não encontrado no mapa. Peça para o solicitante corrigir o endereço.', 'err');
+      return;
+    }
+    const lat = parseFloat(gd[0].lat), lng = parseFloat(gd[0].lon);
+    const token = usuarioAtual?.access_token || SB_KEY;
+    const patchRes = await fetch(`${SB_URL}/rest/v1/solicitacoes?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ lat, lng })
+    });
+    if (!patchRes.ok) throw new Error(await patchRes.text());
+    registrarLog('editar', 'solicitacoes', id, `Recalculou localização de "${sol.nome || id}"`);
+    toast('📍 Localização recalculada!', 'ok');
     await carregarDados();
   } catch(e) { toast('Erro: ' + e.message, 'err'); }
 }
