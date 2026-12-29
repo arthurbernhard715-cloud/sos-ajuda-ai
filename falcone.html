@@ -116,6 +116,17 @@ body{font-family:'Inter',sans-serif;background:#0f1117;color:#e2e8f0;min-height:
   table{display:block;overflow-x:auto;white-space:nowrap;}
   .table-header{flex-direction:column;align-items:stretch;gap:10px;}
   .table-search{width:100%;}
+  .admin-wrap{max-width:100vw;overflow-x:hidden;}
+  .main{min-width:0;max-width:100vw;}
+  .table-wrap{max-width:100%;overflow-x:auto;}
+  .modal-box,.modal-detalhe,.modal-confirm-box{max-width:calc(100vw - 24px) !important;}
+}
+@media(max-width:480px){
+  .page{padding:14px;}
+  .page-title{font-size:1.1rem;}
+  .stats-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .stat-card-num{font-size:1.5rem;}
+  .actions-cell{flex-wrap:wrap;}
 }
 
 /* STATS CARDS */
@@ -1133,10 +1144,10 @@ tbody tr:last-child td{border-bottom:none;}
             <label style="display: block; font-weight: 700; margin-bottom: 8px; font-size: 1rem;">⏱️ Duração das solicitações</label>
             <p style="color: #666; font-size: 0.85rem; margin-bottom: 10px;">Tempo (em horas) que uma solicitação fica ativa antes de expirar. Use valores decimais para testes (ex: 0.017 = ~1 minuto).</p>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <input type="number" id="cfgDuracaoHoras" step="0.001" min="0.001" value="24" style="width: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+              <input type="number" id="cfgDuracaoHoras" step="0.001" min="0.001" value="48" style="width: 150px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
               <span style="color: #666;">horas</span>
             </div>
-            <p id="cfgDuracaoPreview" style="color: #1A3C8F; font-size: 0.8rem; margin-top: 6px;">= 24 horas (1440 minutos)</p>
+            <p id="cfgDuracaoPreview" style="color: #1A3C8F; font-size: 0.8rem; margin-top: 6px;">= 48 horas (2880 minutos)</p>
           </div>
 
           <!-- Máximo de voluntários -->
@@ -1363,7 +1374,7 @@ async function acaoEmMassa(tipo, acao) {
   let sucesso = 0, falhas = 0;
 
   // Buscar duração configurada
-  let duracaoHoras = 24;
+  let duracaoHoras = 48;
   try {
     const cfgD = await sbFetch('configuracoes?id=eq.1&select=duracao_horas');
     if (cfgD && cfgD.length > 0) duracaoHoras = cfgD[0].duracao_horas;
@@ -4089,6 +4100,11 @@ async function editarSenha(id, senhaAtual) {
 async function reativarSol(id) {
   try {
     const token = usuarioAtual?.access_token || SB_KEY;
+    let duracaoHoras = 48;
+    try {
+      const cfgD = await sbFetch('configuracoes?id=eq.1&select=duracao_horas');
+      if (cfgD && cfgD.length > 0 && cfgD[0].duracao_horas) duracaoHoras = cfgD[0].duracao_horas;
+    } catch(e) {}
     const patchRes = await fetch(`${SB_URL}/rest/v1/solicitacoes?id=eq.${id}`, {
       method: 'PATCH',
       headers: {
@@ -4097,12 +4113,12 @@ async function reativarSol(id) {
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
-      body: JSON.stringify({ ativo: true, expira_em: new Date(Date.now() + 48*60*60*1000).toISOString() })
+      body: JSON.stringify({ ativo: true, expira_em: new Date(Date.now() + duracaoHoras*60*60*1000).toISOString() })
     });
     if (!patchRes.ok) throw new Error(await patchRes.text());
     const sol = dadosSol.find(s => s.id === id);
-    registrarLog('reativar', 'solicitacoes', id, `Reativou solicitação de "${sol?.nome || id}" por 48h`);
-    toast('✅ Solicitação reativada por 24h!', 'ok');
+    registrarLog('reativar', 'solicitacoes', id, `Reativou solicitação de "${sol?.nome || id}" por ${duracaoHoras}h`);
+    toast(`✅ Solicitação reativada por ${duracaoHoras}h!`, 'ok');
     await carregarDados();
   } catch(e) { toast('Erro: ' + e.message, 'err'); }
 }
