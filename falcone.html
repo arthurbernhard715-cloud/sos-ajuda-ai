@@ -4127,7 +4127,7 @@ async function recalcularLocalizacaoSol(id) {
   const sol = dadosSol.find(s => s.id === id);
   if (!sol) { toast('Pedido não encontrado', 'err'); return; }
   try {
-    const q = encodeURIComponent(`${sol.endereco}, ${sol.cidade}, ${sol.estado}, Brasil`);
+    const q = encodeURIComponent(`${sol.endereco}, ${sol.cidade}, ${sol.estado}, ${sol.pais || 'Brasil'}`);
     const geo = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`);
     const gd = await geo.json();
     if (!gd.length) {
